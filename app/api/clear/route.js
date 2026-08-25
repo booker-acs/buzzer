@@ -5,6 +5,7 @@ export async function POST() {
   try {
     await redis.del(KEYS.students);
     await redis.del(KEYS.winner);
+    await redis.del(KEYS.scores);
     await redis.set(KEYS.locked, true);
     return NextResponse.json({ ok: true });
   } catch (err) {

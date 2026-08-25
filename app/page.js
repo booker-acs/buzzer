@@ -171,6 +171,7 @@ export default function StudentPage() {
 
   const isWinnerMine = state.winner?.id === id;
   const unlocked = !state.locked && !state.winner;
+  const myScore = state.students.find((s) => s.id === id)?.score ?? 0;
 
   let statusText = "Buzzers are locked";
   let statusClass = "is-locked";
@@ -189,6 +190,10 @@ export default function StudentPage() {
         <p className="hello-name">
           Signed in as <strong>{name}</strong>
         </p>
+        <div className="my-score">
+          <span className="my-score-value">{myScore}</span>
+          <span className="my-score-label">points</span>
+        </div>
         <p className={`status-line ${statusClass}`}>{statusText}</p>
 
         <div className="buzzer-ring">

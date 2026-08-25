@@ -9,6 +9,9 @@ export default function TeacherPage() {
   const [state, setState] = useState({ students: [], locked: true, winner: null });
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [grading, setGrading] = useState(false);
+  const [adjustBusyId, setAdjustBusyId] = useState(null);
+  const [adjustInputs, setAdjustInputs] = useState({});
   const pollTimer = useRef(null);
 
   useEffect(() => {
@@ -60,6 +63,60 @@ export default function TeacherPage() {
     }
   }
 
+  function applyScoreLocally(id, score, clearWinner) {
+    setState((prev) => ({
+      ...prev,
+      students: prev.students.map((s) => (s.id === id ? { ...s, score } : s)),
+      winner: clearWinner ? null : prev.winner,
+    }));
+  }
+
+  async function sendScoreDelta(id, delta, resolveWinner = false) {
+    const res = await fetch("/api/score", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, delta, resolveWinner }),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data) {
+      applyScoreLocally(id, data.score, resolveWinner);
+    }
+    return res.ok;
+  }
+
+  async function handleGrade(delta) {
+    if (!state.winner || grading) return;
+    setGrading(true);
+    try {
+      await sendScoreDelta(state.winner.id, delta, true);
+    } finally {
+      setGrading(false);
+    }
+  }
+
+  async function handleBonus(id) {
+    setAdjustBusyId(id);
+    try {
+      await sendScoreDelta(id, 5, false);
+    } finally {
+      setAdjustBusyId(null);
+    }
+  }
+
+  async function handleManualAdjust(id) {
+    const raw = adjustInputs[id];
+    const delta = parseInt(raw, 10);
+    if (!raw || Number.isNaN(delta) || delta === 0) return;
+    setAdjustBusyId(id);
+    try {
+      const ok = await sendScoreDelta(id, delta, false);
+      if (ok) {
+        setAdjustInputs((prev) => ({ ...prev, [id]: "" }));
+      }
+    } finally {
+      setAdjustBusyId(null);
+    }
+  }
   const spotlightClass = state.winner
     ? "spotlight has-winner"
     : state.locked
@@ -82,6 +139,22 @@ export default function TeacherPage() {
             <>
               <p className="state-label">First to buzz</p>
               <p className="winner-name">{state.winner.name}</p>
+              <div className="grade-row">
+                <button
+                  className="control-button primary-unlock"
+                  onClick={() => handleGrade(10)}
+                  disabled={grading}
+                >
+                  Correct (+10)
+                </button>
+                <button
+                  className="control-button primary-lock"
+                  onClick={() => handleGrade(0)}
+                  disabled={grading}
+                >
+                  Wrong (+0)
+                </button>
+              </div>
             </>
           ) : (
             <>
@@ -135,14 +208,43 @@ export default function TeacherPage() {
               No students yet — share your join link to get started.
             </div>
           ) : (
-            <div className="roster-grid">
+            <div className="roster-list">
               {state.students.map((s) => (
-                <span
+                <div
                   key={s.id}
-                  className={`name-tag ${state.winner?.id === s.id ? "is-winner" : ""}`}
+                  className={`roster-row ${state.winner?.id === s.id ? "is-winner" : ""}`}
                 >
-                  {s.name}
-                </span>
+                  <span className="roster-name">{s.name}</span>
+                  <span className="roster-score">{s.score ?? 0} pts</span>
+                  <button
+                    className="mini-button"
+                    onClick={() => handleBonus(s.id)}
+                    disabled={adjustBusyId === s.id}
+                  >
+                    +5 Bonus
+                  </button>
+                  <div className="adjust-form">
+                    <input
+                      className="adjust-input"
+                      type="number"
+                      placeholder="±pts"
+                      value={adjustInputs[s.id] ?? ""}
+                      onChange={(e) =>
+                        setAdjustInputs((prev) => ({ ...prev, [s.id]: e.target.value }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleManualAdjust(s.id);
+                      }}
+                    />
+                    <button
+                      className="mini-button"
+                      onClick={() => handleManualAdjust(s.id)}
+                      disabled={adjustBusyId === s.id}
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           )}

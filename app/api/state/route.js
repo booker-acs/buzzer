@@ -7,15 +7,20 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [studentsMap, locked, winner] = await Promise.all([
+    const [studentsMap, locked, winner, scoresMap] = await Promise.all([
       redis.hgetall(KEYS.students),
       redis.get(KEYS.locked),
       redis.get(KEYS.winner),
+      redis.hgetall(KEYS.scores),
     ]);
 
     const students = studentsMap
       ? Object.entries(studentsMap)
-          .map(([id, data]) => ({ id, ...data }))
+          .map(([id, data]) => ({
+            id,
+            ...data,
+            score: Number(scoresMap?.[id] ?? 0),
+          }))
           .sort((a, b) => a.joinedAt - b.joinedAt)
       : [];
 

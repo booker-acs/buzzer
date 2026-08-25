@@ -640,3 +640,122 @@ input {
   text-decoration: underline;
   padding: 0;
 }
+
+/* ---------- student score display ---------- */
+
+.my-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.my-score-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 34px;
+  color: var(--gold);
+}
+
+.my-score-label {
+  font-size: 13px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- grading (correct / wrong) ---------- */
+
+.grade-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.grade-row .control-button {
+  flex: 0 1 180px;
+}
+
+/* ---------- roster rows with scores ---------- */
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.roster-row.is-winner {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.roster-name {
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.roster-score {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  color: var(--gold);
+  font-size: 15px;
+  flex: 0 0 auto;
+}
+
+.mini-button {
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mini-button:hover:not(:disabled) {
+  border-color: var(--gold-dim);
+}
+
+.mini-button:disabled {
+  opacity: 0.5;
+}
+
+.adjust-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adjust-input {
+  width: 64px;
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 8px 8px;
+  text-align: center;
+}
+
+.adjust-input::placeholder {
+  color: var(--ink-dim);
+}

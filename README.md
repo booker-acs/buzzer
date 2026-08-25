@@ -21,7 +21,21 @@ devices as you have students.
 - The buzzers **auto-lock** the instant someone wins, so only one winner
   counts per round.
 - Click **Unlock buzzers** again to clear the winner and start the next round.
-- **Clear all names** wipes the whole roster (useful between class periods).
+- **Clear all names** wipes the whole roster (and everyone's score) — useful
+  between class periods.
+
+## Scoring
+
+- When a student buzzes in, mark their answer **Correct (+10)** or
+  **Wrong (+0)** right from the winner spotlight. Grading resolves the round
+  automatically, so you're ready to unlock the next question.
+- Award **+5 Bonus** to any student at any time — handy for bonus questions
+  that don't go through the buzzer.
+- Use the **±pts** field on any student's row to apply a custom adjustment
+  (positive or negative) — for penalties, rule violations, or manual
+  corrections. Type a number and hit Apply or Enter.
+- Students see their own running total on their buzzer screen. The teacher
+  dashboard shows everyone's score next to their name.
 
 There's a small sync delay (under a second) between a button press and
 everyone seeing the result — that's expected, and it doesn't affect who
